@@ -1,6 +1,7 @@
 # The core code logic was originally implemented by a human developer.
 # Codex was used for post-publication refactoring, cleanup, and code quality improvements.
-# This is the GOT-Edit inference protocol that is compatible with VGGT/DA3.
+# GOT-Edit inference defaults to DA3. The VGGT branch is selected explicitly;
+# this tracker does not dispatch to the StreamVGGT cache helper.
 # This code was created by a human developer,
 # refined with AI assistance (ChatGPT) for clarity and cleanup before release,
 # and validated through human evaluation.
