@@ -109,147 +109,7 @@ class ToMPActor(BaseActor):
 # -----------------------------------------------------------------------------
 # PT / GOT-JEPA: model predictor pretraining.
 class ToMPActor_JEPAs1_vicregExpwovc400x_norm2_cexp(BaseActor):
-    """GOT-JEPA filter pretraining actor with original method overrides retained.
-
-    The later definitions of __init__, off_diagonal, loss_fn and __call__ are
-    the active ones. The class name is a saved interface, not the effective
-    covariance scale. The final __call__ body is incomplete in the source
-    baseline; readability changes deliberately preserve that behavior.
-    """
-
-    def __init__(self, net, objective, loss_weight=None):
-        super().__init__(net, objective)
-        if loss_weight is None:
-            loss_weight = {"bb_ce": 1.0}
-        self.loss_weight = loss_weight
-
-        print("ToMPActor_JEPAs1_vicregExpwovc400x_norm2_cexp")
-
-    def off_diagonal(self, x):
-        n, m = x.shape
-        assert n == m
-        return x.flatten()[:-1].view(n - 1, n + 1)[:, 1:].flatten()
-
-    def loss_fn(self, x, xExp, xp, y):
-
-        # x --> cls_filter_context
-        # xExp -->  cls_filter_context_Exp
-        # xp -->  cls_filter_context_p
-        # y -->  cls_filter_target
-        # yExp -->  cls_filter_target_Exp
-        # Print shapes for debugging
-        # Reshape x and y from (B, C, 1, 1) to (B, C)
-        """Compute filter-prediction and expanded-feature covariance losses.
-
-        Input:
-            x, xp, y: (B, C, 1, 1); xExp: (B, C_expanded, 1, 1), with B>1.
-        Output:
-            Total scalar loss and the scaled prediction loss; each retained
-            method definition uses its original covariance scale.
-        """
-        x = x.view(x.shape[0], x.shape[1])
-        xExp = xExp.view(xExp.shape[0], xExp.shape[1])
-        xp = xp.view(xp.shape[0], xp.shape[1])
-        y = y.view(y.shape[0], y.shape[1])
-
-        # invariance loss
-        # repr_loss = F.mse_loss(x, y)
-        repr_loss = F.smooth_l1_loss(xp, y)
-
-        # Normalize features
-        x = x - x.mean(dim=0, keepdim=True)
-        xExp = xExp - xExp.mean(dim=0, keepdim=True)
-        xp = xp - xp.mean(dim=0, keepdim=True)
-        y = y - y.mean(dim=0, keepdim=True)
-
-        # Ensure x and y have the expected shapes
-        # if x.ndim != 2 or y.ndim != 2:
-        #     raise ValueError("Expected 2D tensors for x and y")
-        # if x.shape != y.shape:
-        #     raise ValueError(f"Shape mismatch: x.shape = {x.shape}, y.shape = {y.shape}")
-        batch_size = x.shape[0]
-        D = xExp.shape[1]
-
-        # variance loss
-        # std_x = torch.sqrt(x.var(dim=0) + 0.0001)
-        # std_y = torch.sqrt(y.var(dim=0) + 0.0001)
-        # std_loss = torch.mean(F.relu(1 - std_x)) / 2 + torch.mean(F.relu(1 - std_y)) / 2
-        # covariance loss
-        # Use mT instead of T for transposing
-        cov_x = (xExp.mT @ xExp) / (batch_size - 1)
-
-        cov_loss = self.off_diagonal(cov_x).pow_(2).sum().div(D)
-        # + self.off_diagonal(cov_y).pow_(2).sum().div(D)
-        # v_scale = 2.5
-        i_scale = 10000.0
-        c_scale = 400.0
-
-        inv_loss = i_scale * repr_loss
-
-        loss = inv_loss + c_scale * cov_loss
-
-        return loss, inv_loss
-
-    def __call__(self, data):
-        """Evaluate the context/target filters from the training batch.
-
-        Input:
-            data: Training/test images, training boxes, labels and ltrb targets.
-        Compatibility:
-            Duplicate method bodies are retained in their original order.
-            The final override ends with an unfinished expression in the baseline;
-            it does not return the earlier method's loss/statistics pair.
-        """
-        # Run network
-        (
-            cls_filter_context,
-            breg_filter_context,
-            cls_filter_context_Exp,
-            breg_filter_context_Exp,
-            cls_filter_context_p,
-            breg_filter_context_p,
-            cls_filter_target,
-            breg_filter_target,
-        ) = self.net(
-            train_imgs=data["train_images"],
-            test_imgs=data["test_images"],
-            train_bb=data["train_anno"],
-            train_label=data["train_label"],
-            train_ltrb_target=data["train_ltrb_target"],
-        )
-
-        # Note that loss_X_filter is already added to inv_loss_x
-        loss_cls_filter, inv_loss_c = self.loss_fn(
-            cls_filter_context, cls_filter_context_Exp, cls_filter_context_p, cls_filter_target
-        )
-        loss_breg_filter, inv_loss_b = self.loss_fn(
-            breg_filter_context, breg_filter_context_Exp, breg_filter_context_p, breg_filter_target
-        )
-
-        scale = 1
-
-        total_inv_loss = inv_loss_c + inv_loss_b
-
-        loss = scale * loss_cls_filter + scale * loss_breg_filter
-        # loss = self.loss_weight['giou'] * loss_cls_filter + self.loss_weight['test_clf'] * loss_breg_filter
-        diff_loss_invloss = loss - total_inv_loss
-
-        if torch.isnan(loss):
-            raise ValueError("NaN detected in loss")
-
-        stats = {
-            "Loss/total": loss.item(),
-            "Loss/loss_cls_filter": loss_cls_filter.item(),
-            "Loss/loss_breg_filter": loss_breg_filter.item(),
-            "Loss/weighted_loss_cls_filter": scale * loss_cls_filter.item(),
-            "Loss/weighted_loss_breg_filter": scale * loss_breg_filter.item(),
-            "Loss/total_inv_loss": scale * total_inv_loss.item(),
-            "Loss/diff_loss_invloss": scale * diff_loss_invloss.item(),
-        }
-
-        return loss, stats
-
-    """Actor for training the DiMP network."""
+    """Predict target filters with the original 800-weight covariance loss."""
 
     def __init__(self, net, objective, loss_weight=None):
         super().__init__(net, objective)
@@ -278,8 +138,7 @@ class ToMPActor_JEPAs1_vicregExpwovc400x_norm2_cexp(BaseActor):
         Input:
             x, xp, y: (B, C, 1, 1); xExp: (B, C_expanded, 1, 1), with B>1.
         Output:
-            Total scalar loss and the scaled prediction loss; each retained
-            method definition uses its original covariance scale.
+            Total scalar loss and the scaled prediction loss.
         """
         x = x.view(x.shape[0], x.shape[1])
         xExp = xExp.view(xExp.shape[0], xExp.shape[1])
@@ -329,10 +188,8 @@ class ToMPActor_JEPAs1_vicregExpwovc400x_norm2_cexp(BaseActor):
 
         Input:
             data: Training/test images, training boxes, labels and ltrb targets.
-        Compatibility:
-            Duplicate method bodies are retained in their original order.
-            The final override ends with an unfinished expression in the baseline;
-            it does not return the earlier method's loss/statistics pair.
+        Output:
+            Combined classification and regression loss, and training statistics.
         """
         # Run network
         (
@@ -356,7 +213,32 @@ class ToMPActor_JEPAs1_vicregExpwovc400x_norm2_cexp(BaseActor):
         loss_cls_filter, inv_loss_c = self.loss_fn(
             cls_filter_context, cls_filter_context_Exp, cls_filter_context_p, cls_filter_target
         )
-        loss_breg_filter, inv
+        loss_breg_filter, inv_loss_b = self.loss_fn(
+            breg_filter_context, breg_filter_context_Exp, breg_filter_context_p, breg_filter_target
+        )
+
+        scale = 1
+
+        total_inv_loss = inv_loss_c + inv_loss_b
+
+        loss = scale * loss_cls_filter + scale * loss_breg_filter
+        # loss = self.loss_weight['giou'] * loss_cls_filter + self.loss_weight['test_clf'] * loss_breg_filter
+        diff_loss_invloss = loss - total_inv_loss
+
+        if torch.isnan(loss):
+            raise ValueError("NaN detected in loss")
+
+        stats = {
+            "Loss/total": loss.item(),
+            "Loss/loss_cls_filter": loss_cls_filter.item(),
+            "Loss/loss_breg_filter": loss_breg_filter.item(),
+            "Loss/weighted_loss_cls_filter": scale * loss_cls_filter.item(),
+            "Loss/weighted_loss_breg_filter": scale * loss_breg_filter.item(),
+            "Loss/total_inv_loss": scale * total_inv_loss.item(),
+            "Loss/diff_loss_invloss": scale * diff_loss_invloss.item(),
+        }
+
+        return loss, stats
 
 
 # Joint Training of the GOT-JEPA Point Tracker
