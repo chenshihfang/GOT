@@ -1,4 +1,4 @@
-# Generic Object Tracking (GOT)
+# :unicorn: Generic Object Tracking (GOT)
 
 **Research on Robustness, Generalization, and Adaptability in Visual Tracking**
 
@@ -6,25 +6,25 @@ This repository presents a series of research toward advancing generic object tr
 
 The research investigates three complementary directions: **geometry-aware cross-modal knowledge transfer, self-supervised test-time adaptation, and semantic visual prompting**. These approaches address fundamental challenges in spatial understanding, model adaptability, and target–distractor discrimination
 
-🌐 [Research Website](https://chenshihfang.github.io/) 
+🌐 [Research Website](https://chenshihfang.github.io/)
 
 ---
 
-## Research
+## 🔬 Research
 
-### GOT-Edit — ICLR 2026
+### 🔥 GOT-Edit — ICLR 2026
 
 **Geometry-Aware Generic Object Tracking via Online Model Editing**
 
-[Paper & Project Page](https://chenshihfang.github.io/GOT-EDIT)
+[Paper & Project Page 👇](https://chenshihfang.github.io/GOT-EDIT)
 
 GOT-Edit investigates reliable multimodal knowledge transfer for video perception through a cross-modal test-time adaptation framework
 
-It introduces test-time model editing to integrate **3D geometric knowledge** from VGGT/DA3 and **semantic representations** from DINO, enabling trackers to exploit complementary spatial and semantic information from streaming 2D video
+It introduces test-time model editing to integrate **3D geometric knowledge 🛰️** from VGGT/DA3 and **semantic representations 👁️** from DINO, enabling trackers to exploit complementary spatial and semantic information from streaming 2D video
 
 This approach enhances spatial intelligence and supports generalization across diverse visual environments
 
-#### Benchmark Results
+#### 📊 Benchmark Results
 
 Pretrained models and raw evaluation results:
 
@@ -55,7 +55,7 @@ Pretrained models and raw evaluation results:
 
 ---
 
-## Installation & Reproducibility
+## 🛠️ Installation & Reproducibility
 
 The implementation is built upon the [PyTracking](https://github.com/visionml/pytracking) framework. Familiarity with its tracking architecture and configuration system is recommended
 
@@ -129,9 +129,9 @@ This file contains the model loading configurations for both semantic and geomet
 
 ---
 
-## Training & Evaluation
+## 🚀 Training & Evaluation
 
-### Evaluate Tracking Performance
+### 📈 Evaluate Tracking Performance
 
 Run the evaluation script:
 
@@ -143,13 +143,13 @@ For GOT-10K and TrackingNet, refer to the official benchmark leaderboards under 
 
 NfS evaluation follows the protocol described in [PyTracking Issue #400](https://github.com/visionml/pytracking/issues/400)
 
-### Run the Tracker
+### 🎯 Run the Tracker
 
 ```bash
 CUDA_VISIBLE_DEVICES=0 python pytracking/run_experiment.py myexperiments_gotedit GOT_Edit --debug 0 --threads 1
 ```
 
-### Training
+### 🧠 Training
 
 Navigate to the PyTracking directory:
 
@@ -165,15 +165,15 @@ CUDA_VISIBLE_DEVICES=0,1,2,3 python ltr/run_training_dsA.py tomp GOT-Edit_DA3_37
 
 ---
 
-## Prior Research
+## 📚 Prior Research
 
 The repository also includes versioned implementations and experimental resources for two complementary research projects, extending the investigation of adaptive visual tracking to self-supervised model adaptation and semantic visual prompting
 
-### GOT-JEPA — IEEE Transactions on Circuits and Systems for Video Technology, 2026
+### 🔥 GOT-JEPA — IEEE Transactions on Circuits and Systems for Video Technology, 2026
 
 **Generic Object Tracking with Model Adaptation and Occlusion Handling using Joint-Embedding Predictive Architecture**
 
-[Paper](https://arxiv.org/abs/2602.14771) · [Code & Usage](https://github.com/chenshihfang/GOT/tree/84e9324317e4afe62c06b2c51a97563f79730a2e)
+[Paper 👇](https://arxiv.org/abs/2602.14771) · [Code & Usage](https://github.com/chenshihfang/GOT/tree/84e9324317e4afe62c06b2c51a97563f79730a2e)
 
 GOT-JEPA extends JEPA with a self-supervised pretraining framework that learns to predict task-specific tracker parameters for test-time adaptation under challenging visual conditions. This enables trackers to dynamically adapt to unseen targets and environments
 
@@ -184,11 +184,11 @@ It further incorporates **point tracking for object-level visibility estimation*
 - [Model and Result Archive 1](https://drive.google.com/drive/folders/1fM0MKmMDTL7bmONtmaeVTVuEuf0cVryc?usp=sharing)
 - [Model and Result Archive 2](https://drive.google.com/drive/folders/1ixG9UVb8ikcrBEi_IvCc8_6mCcbQJ1xm?usp=sharing)
 
-### PiVOT — IEEE Transactions on Multimedia, 2025
+### 🔥 PiVOT — IEEE Transactions on Multimedia, 2025
 
 **Improving Visual Object Tracking Through Visual Prompting**
 
-[Paper](https://arxiv.org/abs/2409.18901) · [Code & Usage](https://github.com/chenshihfang/GOT/tree/c02e55fb2eeea087806e2f0b8dd75d67dfacd635)
+[Paper 👇](https://arxiv.org/abs/2409.18901) · [Code & Usage](https://github.com/chenshihfang/GOT/tree/c02e55fb2eeea087806e2f0b8dd75d67dfacd635)
 
 PiVOT introduces an automated visual prompting framework for adaptive target–distractor discrimination in dynamic environments
 
@@ -200,13 +200,13 @@ Through **cross-model collaboration between CLIP and the tracker**, it leverages
 
 ---
 
-## Acknowledgements
+## 🙏 Acknowledgements
 
 This project builds upon the [PyTracking](https://github.com/visionml/pytracking) framework. We acknowledge the original authors and contributors for providing the foundational tracking infrastructure
 
 ---
 
-## Citation
+## 📖 Citation
 
 If you find this repository or its research contributions useful, please consider citing the corresponding publications
 
@@ -249,7 +249,7 @@ If you find this repository or its research contributions useful, please conside
 
 ---
 
-## Contact
+## 📬 Contact
 
 **Shih-Fang Chen, Ph.D.**
 
