@@ -8,6 +8,7 @@ Constructor names, precision flags and call arguments match saved models.
 """
 
 import math
+from contextlib import nullcontext
 import torch.nn as nn
 from collections import OrderedDict
 import ltr.models.target_classifier.features as clf_features
@@ -260,19 +261,25 @@ class ToMPnet(nn.Module):
             test_ims_reshape, None
         )
 
-        # Run head module
-        test_scores, bbox_preds = self.head(
-            train_feat_head,
-            test_feat_head,
-            train_bb,
-            self.JEPA_predictor_cls,
-            self.JEPA_predictor_breg,
-            self.auto_cast_full_all,
-            self.auto_cast_full,
+        num_sequences = train_bb.shape[1]
+        train_feat = self.head.extract_head_feat(train_feat_head, num_sequences)
+        test_feat = self.head.extract_head_feat(test_feat_head, num_sequences)
+        cls_filter, breg_filter, test_enc = self.head.get_filter_and_features(
+            self.auto_cast_full and (self.training or self.infer_bf16),
             self.dtype,
-            self.infer_bf16 * args,
+            train_feat,
+            test_feat,
+            *args,
             **kwargs,
         )
+        precision = (
+            torch.cuda.amp.autocast(dtype=self.dtype) if self.auto_cast_full_all else nullcontext()
+        )
+        with precision:
+            cls_filter = self.JEPA_predictor_cls(cls_filter)
+            breg_filter = self.JEPA_predictor_breg(breg_filter)
+            test_scores = self.head.classifier(test_enc, cls_filter)
+            bbox_preds = self.head.bb_regressor(test_enc, breg_filter)
 
         return test_scores, bbox_preds
 
