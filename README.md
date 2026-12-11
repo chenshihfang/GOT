@@ -4,7 +4,7 @@
 
 This repository presents a series of research toward advancing generic object tracking under challenging and dynamic visual conditions
 
-The research investigates three complementary directions: **geometry-aware cross-modal knowledge transfer, self-supervised test-time adaptation, and semantic visual prompting**. These approaches address fundamental challenges in spatial understanding, model adaptability, and target–distractor discrimination
+The research investigates three complementary directions: **cross-modal test-time model adaptation, learning robust test-time adaptation, and automated visual prompting**, with the aim of addressing fundamental challenges in spatial intelligence, model generalization and adaptability, and target–distractor discrimination.  
 
 🌐 [Research Website](https://chenshihfang.github.io/)
 
